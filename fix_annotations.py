@@ -1,5 +1,6 @@
-"""Заменяет annotations=A_КОНСТАНТА на явные литералы ToolAnnotations(...)
-   ради статических аудиторов (M8ven / OpenAI directory)."""
+"""
+Replaces annotations=A_CONSTANT with explicit literals ToolAnnotations(...)
+for the sake of static auditors (M8ven /OpenAI directory)."""
 import re
 from pathlib import Path
 

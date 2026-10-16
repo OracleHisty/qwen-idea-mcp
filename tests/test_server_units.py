@@ -1,4 +1,4 @@
-"""Оффлайн-юниты для qwen-idea-mcp: безопасность путей, детект модов, декодирование."""
+"""Offline units for qwen-idea-mcp: path security, mod detection, decoding."""
 import sys
 from pathlib import Path
 
@@ -51,11 +51,11 @@ def test_probe_unknown(tmp_path):
 
 
 def test_decode_bytes_cp1251_fallback():
-    assert S._decode_bytes("привет".encode("cp1251")) == "привет"
+    assert S._decode_bytes("hello".encode("cp1251")) == "hello"
 
 
 def test_decode_bytes_utf8_first():
-    assert S._decode_bytes("привет".encode("utf-8")) == "привет"
+    assert S._decode_bytes("hello".encode("utf-8")) == "hello"
 
 
 EXPECTED_HINTS = {
@@ -92,7 +92,7 @@ EXPECTED_HINTS = {
 
 @pytest.mark.parametrize("name,hints", sorted(EXPECTED_HINTS.items()))
 def test_every_tool_has_explicit_hints(name, hints):
-    """Каждый инструмент зарегистрирован и несёт все 4 хинта явно (M8ven/OpenAI)."""
+    """Each tool is registered and explicitly carries all four hints (M8ven/OpenAI)."""
     tool = S.mcp._tool_manager.get_tool(name)
     assert tool is not None, f"tool {name} not registered"
     ann = tool.annotations

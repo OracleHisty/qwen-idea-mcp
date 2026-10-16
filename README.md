@@ -1,6 +1,6 @@
 # 🎮 qwen-idea-mcp
 
-**MCP-сервер для AI-разработки Minecraft-модов через IntelliJ IDEA**
+**MCP Server for AI-powered Minecraft Mod Development via IntelliJ IDEA**
 [![M8ven Verified](https://m8ven.ai/badge/mcp/vladminemoddev/qwen-idea-mcp?variant=verified)](https://m8ven.ai/mcp/vladminemoddev/qwen-idea-mcp?s=readme)
 [![Release](https://img.shields.io/badge/release-v1.5.0-blue)](https://github.com/VladMineModDev/qwen-idea-mcp/releases)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen)
@@ -9,54 +9,54 @@
 ![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-Позволяет ИИ-ассистенту (Qwen, Claude, GPT, Cherry Studio, Cline и др.) **полноценно работать с проектом мода**: читать и редактировать код, запускать сборку и Minecraft-клиент, анализировать логи и краш-репорты, делать скриншоты игры и управлять окнами — всё это через единый MCP-протокол.
+Enables AI assistants (Qwen, Claude, GPT, Cherry Studio, Cline, etc.) to **fully interact with a mod project**: read and edit code, run builds and the Minecraft client, analyze logs and crash reports, capture game screenshots, and manage windows — all through a unified MCP protocol.
 
-Разработан в процессе вайбкодинга мода Sculk Echo с помощью Qwen AI.
-
----
-
-## ✨ Возможности
-
-### 📁 Файловая система (6 инструментов)
-- Чтение, создание, удаление файлов с **автоматическими бэкапами**
-- Точечное патчинг кода (search & replace с проверками: не нашёл / неоднозначно)
-- Поиск по коду (grep с regex)
-- Защита от случайной правки служебных директорий (`.gradle`, `.idea`, `build`, `run`, `gradlew*`)
-
-### 🔨 Сборка и запуск (4 инструмента)
-- Запуск Gradle-задач (`build`, `compileJava`, `runClient` и др.)
-- Фоновый запуск Minecraft-клиента с логированием вывода в файл
-- Мониторинг статуса запущенного клиента
-- Корректная остановка процесса (вместе с деревом дочерних)
-
-### 📊 Логи и отладка (1 инструмент, 4 источника)
-- Чтение `latest.log`, `debug.log`, свежих краш-репортов, логов фонового запуска
-- Фильтрация по regex (`ERROR|Exception|Missing`)
-- Режимы `tail`/`head` (краш-репорты с головы)
-
-### 🖥️ GUI-автоматизация (9 инструментов)
-- Скриншоты окон Minecraft, IDEA и всего экрана
-- Управление окнами (фокус, разворачивание, список)
-- Нажатие клавиш и комбинаций (`f3`, `ctrl+s`, `enter`)
-- Клики по координатам, ввод ASCII-текста, паузы
-
-### 👀 Наблюдение и интеграция (3 инструмента)
-- `show_in_idea` — открыть файл в запущенной IDEA (человек видит правки вживую)
-- `recent_activity` — журнал вызовов сервера (кто, что и когда вызвал)
-- `project_brief` — динамическое досье проекта (загрузчик, modId, пакеты)
-
-### 🧪 Анализ модов (2 инструмента)
-- `probe_mod` — определение формата мода (NeoForge/Forge/Fabric/Quilt, modId, версии)
-- `ping` — проверка связи + состояние конфигурации
-
-### ⚙️ Настройка (1 инструмент)
-- `configure(project_root=...)` — первый запуск через чат, без ручного редактирования конфигов
+Developed during vibe-coding of the Sculk Echo mod using Qwen AI.
 
 ---
 
-## 🚀 Быстрый старт
+## ✨ Features
 
-### 1. Установка
+### 📁 File System (6 tools)
+- Read, create, delete files with **automatic backups**
+- Precise code patching (search & replace with validation: not found / ambiguous matches)
+- Code search (grep with regex support)
+- Protection against accidental edits to system directories (`.gradle`, `.idea`, `build`, `run`, `gradlew*`)
+
+### 🔨 Build and Launch (4 tools)
+- Execute Gradle tasks (`build`, `compileJava`, `runClient`, etc.)
+- Background Minecraft client launch with output logging to file
+- Monitor running client status
+- Clean process termination (including child processes)
+
+### 📊 Logs and Debugging (1 tool, 4 sources)
+- Read `latest.log`, `debug.log`, recent crash reports, background run logs
+- Regex filtering (`ERROR|Exception|Missing`)
+- `tail`/`head` modes (crash reports from the top)
+
+### 🖥️ GUI Automation (9 tools)
+- Screenshots of Minecraft windows, IDEA, and full screen
+- Window management (focus, maximize, list)
+- Key presses and combinations (`f3`, `ctrl+s`, `enter`)
+- Coordinate clicks, ASCII text input, delays
+
+### 👀 Observation and Integration (3 tools)
+- `show_in_idea` — open a file in the running IDEA instance (humans see edits live)
+- `recent_activity` — server call journal (who called what and when)
+- `project_brief` — dynamic project dossier (loader, modId, packages)
+
+### 🧪 Mod Analysis (2 tools)
+- `probe_mod` — detect mod format (NeoForge/Forge/Fabric/Quilt, modId, versions)
+- `ping` — connectivity check + configuration status
+
+### ⚙️ Configuration (1 tool)
+- `configure(project_root=...)` — first-time setup via chat, no manual config editing required
+
+---
+
+## 🚀 Quick Start
+
+### 1. Installation
 
 ```bash
 git clone https://github.com/VladMineModDev/qwen-idea-mcp.git
@@ -72,22 +72,22 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Запуск демона
+### 2. Start the Daemon
 
 ```bash
 python server.py sse
 ```
 
-Сервер запустится на `http://127.0.0.1:8765`. **Не закрывайте это окно** — это серверная комната.
+The server will start on `http://127.0.0.1:8765`. **Do not close this window** — this is your server room.
 
-### 3. Подключение к MCP-клиенту
+### 3. Connect to MCP Client
 
-#### Вариант A: SSE (рекомендуется)
+#### Option A: SSE (Recommended)
 
-В настройках клиента добавьте SSE-сервер:
+In your client settings, add the SSE server:
 - **URL:** `http://127.0.0.1:8765/sse`
 
-Пример JSON-конфига (Cherry Studio, Qwen Desktop):
+Example JSON config (Cherry Studio, Qwen Desktop):
 
 ```json
 {
@@ -100,7 +100,7 @@ python server.py sse
 }
 ```
 
-#### Вариант B: stdio через uvx (если клиент не умеет SSE)
+#### Option B: stdio via uvx (if client doesn't support SSE)
 
 ```json
 {
@@ -119,38 +119,38 @@ python server.py sse
 
 ---
 
-## 🎯 Quickstart для мододела (3 минуты)
+## 🎯 Quickstart for Mod Developers (3 minutes)
 
-1. Запустите демон (`python server.py sse`) и подключите MCP-клиент (URL: `http://127.0.0.1:8765/sse`)
-2. В первом сообщении скажите ИИ:
+1. Start the daemon (`python server.py sse`) and connect your MCP client (URL: `http://127.0.0.1:8765/sse`)
+2. In your first message, tell the AI:
 
    ```
-   Настрой MCP, путь к проекту мода: C:\path\to\your\mod
+   Configure MCP, mod project path: C:\path\to\your\mod
    ```
 
-3. ИИ вызовет `configure()`, затем `project_brief()` и начнёт работать:
-   - Читать код и ресурсы мода
-   - Делать точечные правки через `patch_file`
-   - Запускать сборку и Minecraft
-   - Анализировать логи и краши
-   - Делать скриншоты окна игры
+3. The AI will call `configure()`, then `project_brief()` and begin working:
+   - Reading mod code and resources
+   - Making precise edits via `patch_file`
+   - Running builds and Minecraft
+   - Analyzing logs and crashes
+   - Capturing game window screenshots
 
-**Примеры запросов:**
-- «Прочитай главный класс мода и расскажи, что он делает»
-- «Запусти runClient и проверь логи на ошибки»
-- «Сделай скриншот окна Minecraft»
-- «Найди все файлы, где упоминается MyItem»
-- «Почини ошибку компиляции, которую показывает run_gradle compileJava»
+**Example prompts:**
+- "Read the main mod class and explain what it does"
+- "Run runClient and check for errors in the logs"
+- "Take a screenshot of the Minecraft window"
+- "Find all files mentioning MyItem"
+- "Fix the compilation error shown by run_gradle compileJava"
 
-ИИ работает автономно, вы наблюдаете через IDEA (файлы синхронизируются с диском автоматически) или через `show_in_idea` (ИИ открывает правленные файлы прямо в редакторе).
+The AI works autonomously; you observe via IDEA (files sync to disk automatically) or through `show_in_idea` (AI opens edited files directly in your editor).
 
 ---
 
-## ⚙️ Конфигурация
+## ⚙️ Configuration
 
 ### `mod_config.json`
 
-Скопируйте `mod_config.example.json` в `mod_config.json` и отредактируйте:
+Copy `mod_config.example.json` to `mod_config.json` and edit:
 
 ```json
 {
@@ -168,118 +168,118 @@ python server.py sse
 }
 ```
 
-**Поля:**
+**Fields:**
 
-| Поле | Обязательное | Описание |
-|------|:------------:|----------|
+| Field | Required | Description |
+|-------|:--------:|-------------|
 | `loader` | ✅ | `neoforge` / `fabric` / `forge` / `quilt` |
-| `project_root` | ✅ | Абсолютный путь к корню проекта мода |
-| `java_home` | ❌ | Путь к JDK 21. Пусто = автодетект (`~/.gradle/jdks`) |
-| `idea_path` | ❌ | Путь к `idea64.exe`. Пусто = автодетект |
-| `host` / `port` | ❌ | Адрес SSE-демона (по умолчанию `127.0.0.1:8765`) |
-| `logs.*` | ❌ | Пути к логам клиента (зависят от загрузчика) |
+| `project_root` | ✅ | Absolute path to the mod project root |
+| `java_home` | ❌ | Path to JDK 21. Empty = auto-detect (`~/.gradle/jdks`) |
+| `idea_path` | ❌ | Path to `idea64.exe`. Empty = auto-detect |
+| `host` / `port` | ❌ | SSE daemon address (default: `127.0.0.1:8765`) |
+| `logs.*` | ❌ | Paths to client logs (loader-dependent) |
 
-**Автодетект:** если `java_home` или `idea_path` пустые, сервер сам найдёт их в стандартных местах (`~/.gradle/jdks`, `C:\Program Files\JetBrains`, JetBrains Toolbox).
-
----
-
-## 🛠️ Каталог инструментов (26)
-
-<details>
-<summary>📁 Файлы (6)</summary>
-
-| Инструмент | Описание |
-|------------|----------|
-| `read_file(rel_path, max_bytes)` | Прочитать файл |
-| `write_file(rel_path, content)` | Создать/перезаписать (с бэкапом) |
-| `patch_file(rel_path, old_text, new_text, replace_all)` | Точечная правка |
-| `delete_file(rel_path)` | Удалить (с бэкапом) |
-| `list_files(rel_dir, pattern)` | Список файлов |
-| `grep(pattern, rel_dir, file_glob, case_sensitive, max_results)` | Поиск по коду |
-
-</details>
-
-<details>
-<summary>🔨 Сборка и запуск (4)</summary>
-
-| Инструмент | Описание |
-|------------|----------|
-| `run_gradle(task, background, timeout, java_home)` | Запустить задачу Gradle |
-| `client_status()` | Статус фонового клиента |
-| `stop_client()` | Остановить фоновый клиент |
-| `open_idea(project)` | Открыть проект в IDEA |
-
-</details>
-
-<details>
-<summary>📊 Логи (1)</summary>
-
-| Инструмент | Описание |
-|------------|----------|
-| `get_logs(source, lines, mode, filter_regex)` | Читать логи (`latest` / `debug` / `crash` / `run`) |
-
-</details>
-
-<details>
-<summary>🖥️ GUI-автоматизация (9)</summary>
-
-| Инструмент | Описание |
-|------------|----------|
-| `screenshot(target, save_path)` | Скриншот окна (`minecraft` / `idea` / `screen` / заголовок) |
-| `focus_window(title)` | Вывести окно на передний план |
-| `maximize_window(title)` | Развернуть окно |
-| `list_windows(filter)` | Список окон |
-| `press_key(keys, interval)` | Нажать клавишу (`f3`, `ctrl+s`) |
-| `type_text(text, interval)` | Набрать ASCII-текст |
-| `click_at(x, y, button, clicks)` | Клик по координатам |
-| `get_mouse_position()` | Позиция мыши |
-| `wait(seconds)` | Пауза (до 120 сек) |
-
-</details>
-
-<details>
-<summary>👀 Наблюдение и интеграция (3)</summary>
-
-| Инструмент | Описание |
-|------------|----------|
-| `show_in_idea(rel_path, line)` | Открыть файл в запущенной IDEA |
-| `recent_activity(lines)` | Журнал вызовов сервера |
-| `project_brief()` | Досье проекта (loader, modId, пакеты) |
-
-</details>
-
-<details>
-<summary>🧪 Анализ и настройка (3)</summary>
-
-| Инструмент | Описание |
-|------------|----------|
-| `probe_mod(target)` | Детект формата мода (.jar или папка) |
-| `configure(project_root, java_home, idea_path, loader)` | Первичная настройка через чат |
-| `ping()` | Проверка связи + состояние конфигурации |
-
-</details>
+**Auto-Detection:** If `java_home` or `idea_path` are empty, the server will locate them in standard locations (`~/.gradle/jdks`, `C:\Program Files\JetBrains`, JetBrains Toolbox).
 
 ---
 
-## 🔄 Типичные циклы
+## 🛠️ Tool Catalog (26 tools)
 
-### Цикл правки кода
+<details>
+<summary>📁 Files (6)</summary>
+
+| Tool | Description |
+|------|-------------|
+| `read_file(rel_path, max_bytes)` | Read a file |
+| `write_file(rel_path, content)` | Create/overwrite (with backup) |
+| `patch_file(rel_path, old_text, new_text, replace_all)` | Precise edit |
+| `delete_file(rel_path)` | Delete (with backup) |
+| `list_files(rel_dir, pattern)` | List files |
+| `grep(pattern, rel_dir, file_glob, case_sensitive, max_results)` | Code search |
+
+</details>
+
+<details>
+<summary>🔨 Build and Launch (4)</summary>
+
+| Tool | Description |
+|------|-------------|
+| `run_gradle(task, background, timeout, java_home)` | Run Gradle task |
+| `client_status()` | Background client status |
+| `stop_client()` | Stop background client |
+| `open_idea(project)` | Open project in IDEA |
+
+</details>
+
+<details>
+<summary>📊 Logs (1)</summary>
+
+| Tool | Description |
+|------|-------------|
+| `get_logs(source, lines, mode, filter_regex)` | Read logs (`latest` / `debug` / `crash` / `run`) |
+
+</details>
+
+<details>
+<summary>🖥️ GUI Automation (9)</summary>
+
+| Tool | Description |
+|------|-------------|
+| `screenshot(target, save_path)` | Window screenshot (`minecraft` / `idea` / `screen` / title) |
+| `focus_window(title)` | Bring window to foreground |
+| `maximize_window(title)` | Maximize window |
+| `list_windows(filter)` | List windows |
+| `press_key(keys, interval)` | Press key (`f3`, `ctrl+s`) |
+| `type_text(text, interval)` | Type ASCII text |
+| `click_at(x, y, button, clicks)` | Click at coordinates |
+| `get_mouse_position()` | Mouse position |
+| `wait(seconds)` | Delay (up to 120s) |
+
+</details>
+
+<details>
+<summary>👀 Observation and Integration (3)</summary>
+
+| Tool | Description |
+|------|-------------|
+| `show_in_idea(rel_path, line)` | Open file in running IDEA |
+| `recent_activity(lines)` | Server call journal |
+| `project_brief()` | Project dossier (loader, modId, packages) |
+
+</details>
+
+<details>
+<summary>🧪 Analysis and Configuration (3)</summary>
+
+| Tool | Description |
+|------|-------------|
+| `probe_mod(target)` | Detect mod format (.jar or folder) |
+| `configure(project_root, java_home, idea_path, loader)` | Initial setup via chat |
+| `ping()` | Connectivity check + config status |
+
+</details>
+
+---
+
+## 🔄 Typical Workflows
+
+### Code Edit Cycle
 
 ```
-grep / read_file → patch_file (фрагмент ТОЧНО из read_file) →
-run_gradle("compileJava") до exit=0 → show_in_idea(правленный файл) →
+grep / read_file → patch_file (fragment EXACTLY from read_file) →
+run_gradle("compileJava") until exit=0 → show_in_idea(edited file) →
 stop_client() → run_gradle("runClient", background=True) →
 wait(45) → get_logs(source="run", filter_regex="ERROR|Exception")
 ```
 
-### Разбор краша
+### Crash Analysis
 
 ```
-get_logs(source="crash", mode="head", lines=120) → стектрейс →
-grep / read_file → цикл правки кода
+get_logs(source="crash", mode="head", lines=120) → stack trace →
+grep / read_file → code edit cycle
 ```
 
-### Визуальная проверка
+### Visual Verification
 
 ```
 client_status → focus_window("Minecraft") →
@@ -289,120 +289,120 @@ stop_client()
 
 ---
 
-## ⚠️ Жёсткие правила
+## ⚠️ Hard Rules
 
-- `runClient` **только** с `background=True` (иначе блокировка до таймаута)
-- Перед новым `runClient` **всегда** вызывайте `stop_client()`
-- Перед `patch_file` **всегда** делайте `read_file` — фрагмент должен совпадать с исходником посимвольно (включая отступы)
-- Краш-репорты читайте с `mode="head"` (стектрейс в начале файла)
-- Изменения Java-кода требуют `compileJava` **до** `runClient`
-- Изменения ресурсов (текстуры / JSON / lang) требуют только перезапуска клиента
-- `mod_config.json` нельзя править через `write_file` — только через `configure()`
-- Перед крупным рефакторингом просите человека сделать `git commit` (бэкапы есть в `backups/`, но git надёжнее)
+- `runClient` **only** with `background=True` (otherwise blocks until timeout)
+- Before each new `runClient`, always call `stop_client()` first
+- Before `patch_file`, always do `read_file` — fragment must match source exactly, character-for-character (including indentation)
+- Read crash reports with `mode="head"` (stack trace is at the top of the file)
+- Java code changes require `compileJava` **before** `runClient`
+- Resource changes (textures / JSON / lang) only need client restart
+- Never edit `mod_config.json` via `write_file` — use `configure()` instead
+- Before major refactoring, ask a human to do `git commit` (backups exist in `backups/`, but git is more reliable)
 
 ---
 
 ## 🐛 Troubleshooting
 
-| Проблема | Решение |
-|----------|---------|
-| `ModuleNotFoundError: No module named 'mcp'` | `pip install "mcp[cli]<2"` (v2 сломал обратную совместимость) |
-| Клиент не видит инструменты (HTTP) | Используйте SSE-транспорт (URL `/sse`), не `streamable-http` (`/mcp`) |
-| `JAVA_HOME not set` | Задайте `java_home` в `mod_config.json` или переменную окружения `JAVA_HOME` |
-| `gradlew.bat не найден` | Проверьте `project_root` в `mod_config.json` — это должен быть корень проекта мода |
-| Висняки второго вызова в чате (stdio) | Перейдите на SSE-демон |
-| Gradle «висит» до таймаута | Это норма: вывод идёт в файл (`logs/`), ждите завершения. Первый `compileJava` греется минутами |
-| Чёрный скриншот | Добавьте `time.sleep(0.1)` перед `sct.grab()` в `screenshot()` |
-| `list_windows` возвращает пустой список | Запущенные окна с пустыми заголовками фильтруются; это норма |
-| `type_text` не печатает кириллицу | Ограничение `pyautogui`; для команд в игре обычно достаточно ASCII |
-| ИИ говорит «инструменты зависли» | Сервер скорее всего жив. Проверьте `recent_activity` из другого чата или откройте новый чат |
+| Problem | Solution |
+|---------|----------|
+| `ModuleNotFoundError: No module named 'mcp'` | Run `pip install "mcp[cli]<2"` (v2 broke backward compatibility) |
+| Client can't see tools (HTTP) | Use SSE transport (URL `/sse`), not `streamable-http` (`/mcp`) |
+| `JAVA_HOME not set` | Set `java_home` in `mod_config.json` or environment variable `JAVA_HOME` |
+| `gradlew.bat not found` | Check `project_root` in `mod_config.json` — this must be the mod project root |
+| Duplicate messages on second chat call (stdio) | Switch to SSE daemon |
+| Gradle "hangs" until timeout | This is normal: output goes to file (`logs/`), wait for completion. First `compileJava` can take minutes |
+| Black screenshot | Add `time.sleep(0.1)` before `sct.grab()` in `screenshot()` |
+| `list_windows` returns empty list | Windows with empty titles are filtered; this is normal |
+| `type_text` doesn't type Cyrillic | `pyautogui` limitation; ASCII is usually sufficient for game commands |
+| AI says "tools hung" | Server is likely alive. Check `recent_activity` from another chat or open a new one |
 
 ---
 
-## 📂 Структура проекта
+## 📂 Project Structure
 
 ```
 qwen-idea-mcp/
-├── server.py                       # Основной сервер (26 инструментов)
-├── requirements.txt                # Зависимости
-├── README.md                       # Эта документация
-├── INSTRUCTIONS_FOR_AI.md          # Инструкции для ИИ (v2)
-├── mod_config.example.json         # Шаблон конфигурации (публичный)
-├── mod_config.json                 # Локальная конфигурация (git-ignored)
-├── test_all_tools.py               # Автотест всех 26 инструментов
-├── backups/                        # Бэкапы файлов до правок (git-ignored)
-├── logs/                           # Выводы gradle/runClient (git-ignored)
-├── state.json                      # PID фонового клиента (git-ignored)
-└── server_debug.log                # Чёрный ящик вызовов (git-ignored)
+├── server.py                       # Main server (26 tools)
+├── requirements.txt                # Dependencies
+├── README.md                       # This documentation
+├── INSTRUCTIONS_FOR_AI.md          # Instructions for AI (v2)
+├── mod_config.example.json         # Config template (public)
+├── mod_config.json                 # Local config (git-ignored)
+├── test_all_tools.py               # Auto-test all 26 tools
+├── backups/                        # File backups before edits (git-ignored)
+├── logs/                           # gradle/runClient output (git-ignored)
+├── state.json                      # Background client PID (git-ignored)
+└── server_debug.log                # Call black box log (git-ignored)
 ```
 
 ---
 
-## 🧪 Автотест
+## 🧪 Auto-Test
 
 ```bash
-# В одном окне — демон
+# In one window — daemon
 python server.py sse
 
-# В другом — автотест
+# In another — auto-test
 python test_all_tools.py
 ```
 
-Тест обходит Qwen-клиент и подключается к SSE-демону напрямую через библиотеку `mcp`. Проверяет все 26 инструментов, пишет результат в консоль и `server_debug.log`.
+The test bypasses the Qwen client and connects directly to the SSE daemon via the `mcp` library. It verifies all 26 tools, outputs results to console and `server_debug.log`.
 
-**Ожидаемый результат v1.5:** все 26 ✅, ни одного EXC в логе.
+**Expected result v1.5:** all 26 ✅, no EXC in logs.
 
 ---
 
-## 🗺️ Дорожная карта
+## 🗺️ Roadmap
 
-Актуальные задачи — в [Issues](https://github.com/VladMineModDev/qwen-idea-mcp/issues):
+Current tasks — see [Issues](https://github.com/VladMineModDev/qwen-idea-mcp/issues):
 
-- [ ] **Fabric loader support** — отдельный `mod_config.fabric.example.json`, правки `run_gradle` и `get_logs` по полю `loader`
-- [ ] **Forge (legacy) support** — поддержка Forge 1.20.1 и ниже
-- [ ] **Linux / macOS** — заменить `tasklist`/`taskkill` на `psutil`, кроссплатформенный автодетект
-- [ ] **ModRun кирпич 2: `resolve_environment`** — автоматическое скачивание нужной версии клиента и загрузчика через Mojang piston-meta и Fabric meta API
-- [ ] **ModRun кирпич 3: `provision_instance`** — чистый тестовый инстанс для любого jar-мода
-- [ ] **ModRun кирпич 4: `launch_mod`** — единый запуск мода независимо от его загрузчика
-- [ ] **IntelliJ plugin bridge** — плагин IntelliJ Platform с REST/API-мостом (подсветка правок, инспекции, run-конфигурации из MCP)
-- [ ] **Research: true universal loader** — обёртка над Sinytra Connector / Patchwork для запуска Fabric-модов внутри NeoForge и наоборот
+- [ ] **Fabric loader support** — separate `mod_config.fabric.example.json`, adapt `run_gradle` and `get_logs` by `loader` field
+- [ ] **Forge (legacy) support** — support Forge 1.20.1 and below
+- [ ] **Linux / macOS** — replace `tasklist`/`taskkill` with `psutil`, cross-platform auto-detection
+- [ ] **ModRun brick 2: `resolve_environment`** — automatic download of correct client/loader version via Mojang piston-meta and Fabric meta API
+- [ ] **ModRun brick 3: `provision_instance`** — clean test instance for any jar mod
+- [ ] **ModRun brick 4: `launch_mod`** — unified launch regardless of loader
+- [ ] **IntelliJ plugin bridge** — IntelliJ Platform plugin with REST/API bridge (edit highlighting, inspections, run configs from MCP)
+- [ ] **Research: true universal loader** — wrapper around Sinytra Connector / Patchwork to run Fabric mods inside NeoForge and vice versa
 
 ---
 
 ## 🤝 Contributing
 
-Pull requests приветствуются! Перед крупным PR:
+Pull requests welcome! Before a major PR:
 
-1. Убедитесь, что `python test_all_tools.py` проходит полностью (26 ✅)
-2. В `server_debug.log` нет `EXC`
-3. Новые инструменты добавляйте с декоратором `@traced` и `@mcp.tool()`
-4. Обновите этот README и `INSTRUCTIONS_FOR_AI.md`
+1. Ensure `python test_all_tools.py` passes completely (26 ✅)
+2. No `EXC` in `server_debug.log`
+3. New tools must use `@traced` and `@mcp.tool()` decorators
+4. Update this README and `INSTRUCTIONS_FOR_AI.md`
 
-### Архитектурные принципы
+### Architectural Principles
 
-- **Никаких личных путей в коде** — всё через `mod_config.json` и автодетект
-- **Бэкапы автоматические** — каждая правка сохраняется в `backups/`
-- **Чёрный ящик** — каждый вызов логируется в `server_debug.log` (START / END / EXC)
-- **Динамическое досье** — специфика проекта получается через `project_brief()`, не хардкодится в инструкциях
+- **No hardcoded paths in code** — everything via `mod_config.json` and auto-detection
+- **Automatic backups** — every edit saved to `backups/`
+- **Black box logging** — every call logged to `server_debug.log` (START / END / EXC)
+- **Dynamic dossier** — project specifics derived from `project_brief()`, not hardcoded in instructions
 
 ---
 
 ## 📄 License
 
-MIT License — используйте как хотите. Подробности в файле `LICENSE`.
+MIT License — use as you wish. Details in the `LICENSE` file.
 
 ---
 
 ## 🙏 Acknowledgments
 
-- [Model Context Protocol](https://modelcontextprotocol.io/) — протокол, на котором всё работает
-- [FastMCP](https://github.com/jlowin/fastmcp) — удобный Python-SDK
-- [pyautogui](https://pyautogui.readthedocs.io/) / [mss](https://python-mss.readthedocs.io/) / [pygetwindow](https://github.com/asweigart/pygetwindow) — GUI-автоматизация
-- [NeoForge](https://neoforged.net/) / [Fabric](https://fabricmc.net/) — загрузчики модов
-- Qwen AI — за совместную разработку в процессе вайбкодинга мода Sculk Echo
+- [Model Context Protocol](https://modelcontextprotocol.io/) — the protocol powering everything
+- [FastMCP](https://github.com/jlowin/fastmcp) — convenient Python SDK
+- [pyautogui](https://pyautogui.readthedocs.io/) / [mss](https://python-mss.readthedocs.io/) / [pygetwindow](https://github.com/asweigart/pygetwindow) — GUI automation
+- [NeoForge](https://neoforged.net/) / [Fabric](https://fabricmc.net/) — mod loaders
+- Qwen AI — for collaborative development during Sculk Echo vibe-coding
 
 ---
 
 **Made with ❤️ for Minecraft modders**
 
-> Если вам понравился проект — поставьте ⭐ на [GitHub](https://github.com/VladMineModDev/qwen-idea-mcp). Это помогает другим мододелам найти инструмент.
+> If you liked this project, give it a ⭐ on [GitHub](https://github.com/VladMineModDev/qwen-idea-mcp). It helps other mod developers find the tool.

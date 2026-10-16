@@ -1,7 +1,8 @@
 """
-Автотест всех инструментов qwen-idea-mcp.
-Обходит Qwen-клиент, подключается к SSE-демону напрямую.
-Использование: .venv/Scripts/activate  ->  python test_all_tools.py
+
+Autotest of all qwen-idea-mcp tools.
+Bypasses the Qwen client and connects directly to the SSE daemon.
+Use: .venv/Scripts/activate  ->  python test_all_tools.py
 """
 import asyncio
 import os
@@ -42,8 +43,8 @@ async def main():
             tools = (await session.list_tools()).tools
             print(f"Found {len(tools)} tools: {', '.join(t.name for t in tools)}\n")
 
-            # --- безопасные read-only инструменты ---
-            print("[1/6] Базовые инструменты")
+            # --- safe read-only tools ---
+            print("[1/6] Basic tools")
             ok("ping", await call(session, "ping"))
             ok("project_brief", await call(session, "project_brief"))
             ok("list_files", await call(session, "list_files", rel_dir=""))
@@ -51,22 +52,22 @@ async def main():
             ok("grep", await call(session, "grep", pattern="public class"))
             ok("recent_activity", await call(session, "recent_activity", lines=5))
 
-            # --- настройка ---
-            print("\n[2/6] Настройка (безопасно, перезаписывает mod_config.json)")
+            # --- configuration ---
+            # print("\n[2/6] Configuration (safe, overwrites mod_config.json)")
             ok("configure", await call(session, "configure", project_root=PROJECT_ROOT))
-            ok("ping после configure", await call(session, "ping"))
+            ok("ping after configure", await call(session, "ping"))
 
-            # --- файловые правки (на тестовом файле, потом чистим) ---
-            print("\n[3/6] Файловые правки (на тестовом файле)")
+            # --- file edits (on a test file, then clean up) ---
+            print("\n[3/6] File edits (on a test file)")
             ok("write_file", await call(session, "write_file", rel_path=TEST_FILE,
                                         content="// autotest\nclass Autotest {}"))
-            ok("read_file после write", await call(session, "read_file", rel_path=TEST_FILE))
+            ok("read_file after write", await call(session, "read_file", rel_path=TEST_FILE))
             ok("patch_file", await call(session, "patch_file", rel_path=TEST_FILE,
                                         old_text="class Autotest", new_text="class Autotest2"))
             ok("delete_file", await call(session, "delete_file", rel_path=TEST_FILE))
 
             # --- gradle ---
-            print("\n[4/6] Сборка (compileJava — только проверка компиляции, игру не запускает)")
+            print("\n[4/6] Build (compileJava - only checks compilation, does not launch the game)")
             gradle_res = await call(session, "run_gradle", task="compileJava")
             if "exit=0" in gradle_res:
                 ok("run_gradle compileJava", gradle_res)
@@ -82,16 +83,16 @@ async def main():
             ss_path = str(Path(__file__).parent / "autotest_screenshot.png")
             ok("screenshot", await call(session, "screenshot", target="screen", save_path=ss_path))
 
-            # --- анализ модов ---
-            print("\n[6/6] Анализ")
+            # --- mod analysis ---
+            print("\n[6/6] Analysis")
             ok("probe_mod (папка)", await call(session, "probe_mod", target=PROJECT_ROOT))
 
-            # --- состояние клиента (безопасно, если не запущен) ---
+            # --- client state (safe if not running) ---
             ok("client_status", await call(session, "client_status"))
             ok("stop_client", await call(session, "stop_client"))
 
-            print(f"\n✅ Автотест завершён. Скриншот: {ss_path}")
-            print(f"Проверь также server_debug.log: там должны быть START/END для всех инструментов.")
+            print(f"\n✅ Automated test completed. Screenshot: {ss_path}")
+            print(f"Check server_debug.log as well: it should contain START/END entries for all tools.")
 
 
 if __name__ == "__main__":

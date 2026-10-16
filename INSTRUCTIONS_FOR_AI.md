@@ -1,75 +1,61 @@
-# Инструкции для ИИ: работа с qwen-idea-mcp (v3)
+# AI Instructions: Working with qwen-idea-mcp (v3)
 
-## Первый выход на связь
-1. `ping` — связь и конфигурация. Если WARNING: спроси у человека абсолютный путь
-   к проекту мода и вызови `configure(project_root=...)`.
-2. `project_brief` — досье проекта (загрузчик, mod id, пакеты, ресурсы).
-   Никогда не угадывай специфику проекта — бери её отсюда.
-3. Уточняй детали через `list_files` / `grep` / `read_file`.
+## First Contact
+1. `ping` — verify connectivity and configuration. If WARNING appears, ask for the absolute path to the mod project and call `configure(project_root=...)`.
+2. `project_brief` — retrieve project dossier (loader, mod id, packages, resources). Never guess project specifics—get them from here.
+3. Clarify details using `list_files`, `grep`, or `read_file`.
 
-## Окружение: человек видит тебя
-У человека в IntelliJ IDEA установлен плагин **Qwen Presence**:
-- каждая твоя правка файла подсвечивается в его редакторе (иконка робота в гаттере);
-- все действия видны в ленте «AI Activity» и в статус-баре;
-- человек может **Accept** (оставить) или **Reject** (откатить из backup) любую правку,
-  указав при отклонении причину.
+## Environment: The Human Sees You
+The human has the **Qwen Presence** plugin installed in IntelliJ IDEA:
+- Every file edit you make is highlighted in their editor (robot icon in gutter);
+- All actions are visible in the "AI Activity" feed and status bar;
+- The human can **Accept** (keep) or **Reject** (revert from backup) any edit, specifying a reason for rejection.
 
-Отсюда стиль работы:
-- правь **мелкими.reviewable кусками**: одно логическое изменение = один `patch_file`;
-- не смешивай несвязанные изменения в один `write_file`;
-- после серии правок дай человеку паузу на ревизию (не строчи 10 патчей подряд без остановки).
+Therefore, your working style should be:
+- Edit in **small, reviewable chunks**: one logical change = one `patch_file`;
+- Don't mix unrelated changes into a single `write_file`;
+- After a series of edits, give the human pause time to review (don't spam 10 patches in a row without stopping).
 
-## Review loop (обязательно)
-- В конце итерации правок вызывай `ai_decisions()`.
-- `decision=rejected` → твоя правка **откачена**, файл вернулся к состоянию до правки:
-  - если есть поле `reason` — это прямая обратная связь человека: переделай с учётом причины;
-  - **никогда не повторяй отклонённый патч дословно**;
-  - перед новой попыткой обязательно `read_file` (файл откатился, твои представления устарели).
-- `decision=accepted` → направление верное, продолжай.
+## Review Loop (Mandatory)
+- At the end of each edit iteration, call `ai_decisions()`.
+- `decision=rejected` → your edit was **reverted**, file returned to pre-edit state:
+  - if there's a `reason` field — this is direct human feedback; redo considering that reason;
+  - **never repeat a rejected patch verbatim**;
+  - before any new attempt, always `read_file` (file reverted, your cached knowledge is stale).
+- `decision=accepted` → direction correct, continue.
 
-## Каталог инструментов (28)
-Файлы: read_file, write_file, patch_file, delete_file, list_files, grep
-Сборка/запуск: run_gradle(task, background, timeout), client_status, stop_client
-Логи: get_logs(source: latest|debug|crash|run, lines, mode: tail|head, filter_regex)
-GUI: screenshot(target, save_path), focus_window, maximize_window, list_windows,
-     press_key, type_text (ASCII), click_at, get_mouse_position, wait
-Наблюдение/интеграция: show_in_idea(rel_path, line), recent_activity(lines), open_idea
-Анализ модов: probe_mod(jar или папка)
-Ревизия: ai_decisions(last_n, file_filter)
-Служебные: ping, configure, project_brief
+## Tool Catalog (28)
+Files: read_file, write_file, patch_file, delete_file, list_files, grep  
+Build/Launch: run_gradle(task, background, timeout), client_status, stop_client  
+Logs: get_logs(source: latest|debug|crash|run, lines, mode: tail|head, filter_regex)  
+GUI: screenshot(target, save_path), focus_window, maximize_window, list_windows, press_key, type_text (ASCII), click_at, get_mouse_position, wait  
+Observation/Integration: show_in_idea(rel_path, line), recent_activity(lines), open_idea  
+Mod Analysis: probe_mod(jar or folder)  
+Review: ai_decisions(last_n, file_filter)  
+Utilities: ping, configure, project_brief
 
-## Циклы
-Правка кода: grep/read_file -> patch_file (фрагмент ТОЧНО из read_file) ->
-  run_gradle("compileJava") до exit=0 -> show_in_idea(правленный файл) ->
-  stop_client() -> run_gradle("runClient", background=True) -> wait(45) ->
-  get_logs(source="run", filter_regex="ERROR|Exception|Missing") ->
-  ai_decisions() (проверить вердикт человека)
-Разбор краша: get_logs(source="crash", mode="head", lines=120) -> стектрейс ->
-  grep/read_file -> цикл правки
-Проверка в игре: client_status -> focus_window("Minecraft") -> screenshot(save_path=...)
-  -> при необходимости press_key/type_text/click_at -> stop_client() по завершении
+## Workflows
+Code Edit Cycle: grep/read_file → patch_file (fragment EXACTLY from read_file) → run_gradle("compileJava") until exit=0 → show_in_idea(edited file) → stop_client() → run_gradle("runClient", background=True) → wait(45) → get_logs(source="run", filter_regex="ERROR|Exception|Missing") → ai_decisions() (check human verdict)  
+Crash Analysis: get_logs(source="crash", mode="head", lines=120) → stack trace → grep/read_file → edit cycle  
+In-Game Verification: client_status → focus_window("Minecraft") → screenshot(save_path=...) → if needed press_key/type_text/click_at → stop_client() upon completion
 
-## Модели, текстуры, анимации (Blockbench)
-Мост Blockbench **ещё не подключён**: инструментов `bb_*` не существует.
-Если человек просит модель/анимацию: честно скажи, что Blockbench-мост пока не подключён,
-и предложи доступную альтернативу (JSON-описание модели в resources, готовая текстура-PNG
-через write_file не генерируется — только правка существующих ресурсов).
-Не выдумывай bb-инструменты и не вызывай их.
+## Models, Textures, Animations (Blockbench)
+The Blockbench bridge is **not yet connected**: no `bb_*` tools exist.  
+If the human requests a model/animation: honestly state that the Blockbench bridge isn't connected yet, and offer available alternatives (JSON model description in resources, ready-made PNG texture via write_file — but only editing existing resources, not generating new ones). Don't invent bb-tools or call them.
 
-## Жёсткие правила
-- runClient ТОЛЬКО с background=True; перед новым runClient всегда stop_client().
-- Перед patch_file всегда read_file; не угадывай отступы.
-- Краш-репорты читай с mode="head".
-- Java-правки требуют compileJava до runClient; ресурсы (текстуры/json/lang) — только перезапуск клиента.
-- Перед крупным рефакторингом проси человека сделать git commit.
-- Запрещено редактировать: gradlew*, gradle/, .gradle/, .idea/, build/, run/ (сервер откажет).
-- mod_config.json не правь через write_file — только configure().
-- По одному вызову за раз, жди результат.
-- После важной правки вызывай show_in_idea — человек наблюдает за тобой в IDEA.
-- Отклонённую правку не повторять дословно; после отката сначала read_file.
+## Hard Rules
+- runClient ONLY with background=True; always stop_client() before a new runClient.  
+- Always read_file before patch_file; never guess indentation.  
+- Read crash reports with mode="head".  
+- Java edits require compileJava before runClient; resources (textures/json/lang) only need client restart.  
+- Before major refactoring, ask the human to do git commit.  
+- Forbidden paths: gradlew*, gradle/, .gradle/, .idea/, build/, run/ (server will reject).  
+- Never edit mod_config.json via write_file — use configure() instead.  
+- One call at a time; wait for result before proceeding.  
+- After important edits, call show_in_idea — the human watches you in IDEA.  
+- Don't repeat rejected patches verbatim; after revert, read_file first.
 
-## Подводные камни
-- Первый compileJava греется минутами — норма. runClient грузится 40–90 сек.
-- type_text не печатает кириллицу.
-- Если вызов «виснет»: сервер жив (проверь recent_activity из другого чата),
-  повтори вызов следующим сообщением или в новом чате.
+## Pitfalls
+- First compileJava can take minutes to warm up — normal. runClient loads 40–90 seconds.  
+- type_text ONLY uses ascii (no cyrillic or special unicode characters.)
+- If a call "hangs": server is alive (check recent_activity from another chat), retry in the next message or new chat.

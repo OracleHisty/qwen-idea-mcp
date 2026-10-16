@@ -1,10 +1,10 @@
 """
-qwen-idea-mcp v1.8 — MCP-сервер для ИИ-разработки Minecraft-модов (NeoForge/Fabric/Forge)
-через IntelliJ IDEA: файлы с бэкапами, Gradle, логи/краш-репорты, GUI-автоматизация,
-детект формата мода (probe_mod), журнал событий для IDEA-плагина (ai_events.jsonl).
-Все инструменты несут MCP-аннотации (readOnly/destructive/idempotent/openWorld) как литералы.
-Конфигурация: mod_config.json (или env QWEN_MCP_CONFIG), автодетект JAVA_HOME и IDEA.
-Транспорты: python server.py sse | streamable-http | stdio
+qwen-idea-mcp v1.8 — MCP server for AI development of Minecraft mods (NeoForge/Fabric/Forge)
+via IntelliJ IDEA: files with backups, Gradle, logs/crash reports, GUI automation,
+detection of the mod format (probe_mod), event log for the IDEA plugin (ai_events.jsonl).
+All tools carry MCP annotations (readOnly/destructive/idempotent/openWorld) as literals.
+Configuration: mod_config.json (or env QWEN_MCP_CONFIG), JAVA_HOME autodetector, and IDEA.
+Transport: python server.py sse | streamable-http | stdio
 """
 import base64
 import functools
@@ -103,17 +103,18 @@ WRITE_DENY_DIRS = SKIP_DIRS | {"gradle"}
 WRITE_DENY_FILES = {"gradlew", "gradlew.bat"}
 
 SERVER_INSTRUCTIONS = (
-    "MCP-сервер разработки Minecraft-мода (NeoForge/Fabric) в IntelliJ IDEA. "
-    "Первый запуск: если ping показывает WARNING или чужой путь — спроси у пользователя "
-    "абсолютный путь к проекту мода и вызови configure(project_root=...). "
-    "Основной цикл: grep/read_file -> patch_file/write_file -> run_gradle('compileJava') -> "
-    "stop_client() -> run_gradle('runClient', background=True) -> wait(45) -> "
-    "get_logs(source='run', filter_regex='ERROR|Exception') -> screenshot(target='minecraft'). "
-    "Правила: перед patch_file всегда read_file; runClient ТОЛЬКО с background=True; "
-    "перед новым runClient всегда stop_client(); краш-репорты с mode='head'; "
-    "бэкапы правок автоматические; после важной правки вызывай show_in_idea."
-    "После правок проверяй ai_decisions(): rejected означает откат правки человеком — переделай иначе. "
-    "логи сборки читай через get_logs(source='gradle'); "
+"Minecraft-mod development MCP server (NeoForge/Fabric) in IntelliJ IDEA. "
+"First run: if ping shows WARNING or someone else's path — ask the user"
+"the absolute path to the mod project and call configure(project_root=...). "
+"Main loop: grep/read_file -> patch_file/write_file -> run_gradle('compileJava') ->"
+"stop_client() -> run_gradle('runClient', background=True) -> wait(45) ->"
+"get_logs(source='run', filter_regex='ERROR|Exception') -> screenshot(target='minecraft'). "
+"Rules: before patch_file always read_file; runClient ONLY with background=True;"
+"before new runClient always stop_client(); crash reports with mode='head';"
+"edit backups are automatic; after an important edit, call show_in_idea."
+"After edits, check ai_decisions(): rejected means a human rollback of edits — redo otherwise. "
+"read build logs via get_logs(source='gradle');"""
+
 )
 
 mcp = FastMCP("qwen-idea-mcp", host=CFG["host"], port=CFG["port"],
@@ -129,7 +130,7 @@ def _dbg(msg: str):
 
 def _emit_event(tool: str, file: str = "", lines=None, summary: str = "",
                 status: str = "ok", backup: str = ""):
-    """Структурное событие для IDEA-плагина (контракт ai_events.jsonl v2: +id, +backup)."""
+    """Structural event for IDEA plugin (contract ai_events.jsonl v2: +id, +backup)."""
     try:
         rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "id": uuid.uuid4().hex[:8],
                "tool": tool, "file": file, "lines": lines,
@@ -226,11 +227,11 @@ def _decode_bytes(b: bytes) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def ping() -> str:
-    """Проверка связи + состояние конфигурации."""
+    """Connectivity check + configuration status."""
     msg = f"pong | loader={CFG['loader']} | project={PROJECT_ROOT}"
     if not CFG["project_root"]:
         msg += (" | WARNING: project_root not set — спроси у пользователя путь "
-                "к проекту мода и вызови configure(project_root=...)")
+                "Go to the project directory and run configure(project_root=...)")
     if not DEFAULT_JAVA_HOME:
         msg += " | WARNING: java_home not detected — задай в mod_config.json или JAVA_HOME"
     return msg
@@ -240,15 +241,15 @@ def ping() -> str:
 @traced
 def configure(project_root: str, java_home: str = "", idea_path: str = "",
               loader: str = "") -> str:
-    """Первичная настройка: сохранить пути в mod_config.json и применить без перезапуска."""
+    """Initial setup: save paths to mod_config.json and apply without restarting."""
     global PROJECT_ROOT, DEFAULT_JAVA_HOME
     p = Path(project_root).resolve()
     if not p.is_dir():
         return f"ERROR: directory not found: {project_root}"
     warn = ""
     if not (p / "gradlew.bat").is_file() and not (p / "gradlew").is_file():
-        warn = (" WARNING: в папке нет gradlew — точно корень проекта мода? "
-                "Конфиг сохранён, но gradle-задачи не запустятся.")
+        warn = (" WARNING: There is no gradlew in the folder — is it definitely the mod project root? "
+                "The config is saved, but the gradle tasks will not run.")
     data = {}
     if CONFIG_FILE.is_file():
         try:
@@ -277,7 +278,7 @@ def configure(project_root: str, java_home: str = "", idea_path: str = "",
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def list_files(rel_dir: str = "", pattern: str = "**/*") -> str:
-    """Список файлов в директории проекта (относительно корня)."""
+    """List of files in the project directory (relative to the root)."""
     base = _safe_path(rel_dir)
     if not base.exists():
         return f"Directory not found: {rel_dir}"
@@ -293,7 +294,7 @@ def list_files(rel_dir: str = "", pattern: str = "**/*") -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def read_file(rel_path: str, max_bytes: int = 200_000) -> str:
-    """Прочитать содержимое файла проекта."""
+    """Read the contents of the project file."""
     p = _safe_path(rel_path)
     if not p.is_file():
         return f"File not found: {rel_path}"
@@ -307,7 +308,7 @@ def read_file(rel_path: str, max_bytes: int = 200_000) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def write_file(rel_path: str, content: str) -> str:
-    """Создать новый файл или полностью перезаписать существующий (старая версия уходит в backup)."""
+    """Create a new file or completely overwrite an existing one (the old version is moved to backup)."""
     p = _writable(rel_path)
     existed = p.is_file()
     b = _backup(p) if existed else None
@@ -324,16 +325,16 @@ def write_file(rel_path: str, content: str) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def patch_file(rel_path: str, old_text: str, new_text: str, replace_all: bool = False) -> str:
-    """Точечная замена фрагмента текста. Ошибка, если фрагмент не найден или неоднозначен."""
+    """Targeted replacement of a text fragment. An error occurs if the fragment is not found or is ambiguous."""
     p = _writable(rel_path)
     if not p.is_file():
         return f"File not found: {rel_path}"
     src = p.read_text(encoding="utf-8")
     count = src.count(old_text)
     if count == 0:
-        return f"ERROR: fragment not found in {rel_path}. Проверь точное совпадение с отступами."
+        return f"ERROR: fragment not found in {rel_path}. Check for an exact match, including indentation."
     if count > 1 and not replace_all:
-        return f"ERROR: fragment found {count} times. Уточни контекст или replace_all=True."
+        return f"ERROR: fragment found {count} Clarify the context or use replace_all=True."
     idx = src.find(old_text)
     start_line = src[:idx].count("\n") + 1
     end_line = start_line + old_text.count("\n")
@@ -348,7 +349,7 @@ def patch_file(rel_path: str, old_text: str, new_text: str, replace_all: bool = 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def delete_file(rel_path: str) -> str:
-    """Удалить файл (сначала копия в backup)."""
+    """Delete file (copy to backup first)."""
     p = _writable(rel_path)
     if not p.is_file():
         return f"File not found: {rel_path}"
@@ -362,7 +363,7 @@ def delete_file(rel_path: str) -> str:
 @traced
 def grep(pattern: str, rel_dir: str = "", file_glob: str = "*.java",
          case_sensitive: bool = False, max_results: int = 50) -> str:
-    """Поиск по коду (regex). Возвращает файл:строка: содержимое строки."""
+    """Code search (regex). Returns file:line: line content."""
     base = _safe_path(rel_dir)
     rx = re.compile(pattern, 0 if case_sensitive else re.IGNORECASE)
     out = []
@@ -387,10 +388,10 @@ def grep(pattern: str, rel_dir: str = "", file_glob: str = "*.java",
 @traced
 async def run_gradle(task: str, background: bool = False, timeout: int = 900,
                      java_home: str = "") -> str:
-    """Запустить задачу gradle (build, compileJava, runClient...)."""
+    """Run a Gradle task (build, compileJava, runClient...)."""
     jh = java_home or DEFAULT_JAVA_HOME
     if not jh:
-        return "ERROR: java_home not set: задай в mod_config.json или переменную JAVA_HOME"
+        return "ERROR: java_home not set: Set it in mod_config.json or as a variable JAVA_HOME"
     LOG_ROOT.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env["JAVA_HOME"] = jh
@@ -412,7 +413,7 @@ async def run_gradle(task: str, background: bool = False, timeout: int = 900,
                      "started": time.strftime("%Y%m%d-%H%M%S")})
         _emit_event("run_gradle", "", None, f"background {task} pid={proc.pid}")
         return (f"OK: launched '{task}' in background, pid={proc.pid}, log={log_path}. "
-                f"Следи через get_logs(source='run').")
+                f"Follow via get_logs(source='run').")
 
     def _wait() -> int:
         try:
@@ -436,7 +437,7 @@ async def run_gradle(task: str, background: bool = False, timeout: int = 900,
     if code != 0 and "JAVA_HOME" in out:
         hint = f"\n[HINT] Проблема с JAVA_HOME ({jh})."
     if code != 0 and "not recognized" in out:
-        hint = f"\n[HINT] gradlew.bat не найден — проверь project_root в mod_config.json."
+        hint = f"\n[HINT] gradlew.bat not found - check project_root in mod_config.json."
     _emit_event("run_gradle", "", None, f"{task} exit={code}",
                 "ok" if code == 0 else "error")
     return f"exit={code} | full log: {log_path}\n--- tail ---\n{tail}{hint}"
@@ -445,7 +446,7 @@ async def run_gradle(task: str, background: bool = False, timeout: int = 900,
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def client_status() -> str:
-    """Жив ли фоновый процесс runClient."""
+    """Is the background process alive runClient."""
     st = _load_state()
     if not st.get("pid"):
         return "No background client launched."
@@ -456,7 +457,7 @@ def client_status() -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 @traced
 def stop_client() -> str:
-    """Остановить фоновый runClient (вместе с дочерними процессами)."""
+    """Stop the background runClient (along with its child processes)."""
     st = _load_state()
     if not st.get("pid"):
         return "No background client to stop."
@@ -470,10 +471,10 @@ def stop_client() -> str:
 @traced
 def get_logs(source: str = "latest", lines: int = 150, mode: str = "tail",
              filter_regex: str = "") -> str:
-    """Читает логи. source: latest | debug | crash | run | gradle.
-    latest/debug — логи клиента; crash — свежий краш-репорт (читай с mode='head');
-    run — лог фонового runClient; gradle — полный лог последней сборки gradle.
-    filter_regex — показать только строки с шаблоном."""
+    """Reads logs. source: latest | debug | crash | run | gradle.
+    latest/debug — client logs; crash — recent crash report (read with mode='head');
+    run — log from the background runClient process; gradle — full log of the last Gradle build.
+    filter_regex — show only lines matching the pattern."""
     lg = CFG["logs"]
     if source == "latest":
         p = PROJECT_ROOT / lg["client_latest"]
@@ -516,7 +517,7 @@ def get_logs(source: str = "latest", lines: int = 150, mode: str = "tail",
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 @traced
 def screenshot(target: str = "minecraft", save_path: str = "") -> str:
-    """Скриншот окна (target: 'minecraft' | 'idea' | 'screen' | подстрока заголовка)."""
+    """Window screenshot (target: 'minecraft' | 'idea' | 'screen' | window title substring)."""
     try:
         win = None
         if target != "screen":
@@ -546,7 +547,7 @@ def screenshot(target: str = "minecraft", save_path: str = "") -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 @traced
 def focus_window(title: str) -> str:
-    """Вывести окно на передний план по заголовку."""
+    """Bring window to the foreground by title."""
     windows = gw.getWindowsWithTitle(title)
     if not windows:
         return f"ERROR: Window with title '{title}' not found."
@@ -563,7 +564,7 @@ def focus_window(title: str) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 @traced
 def maximize_window(title: str) -> str:
-    """Развернуть окно на весь экран."""
+    """Maximize the window."""
     windows = gw.getWindowsWithTitle(title)
     if not windows:
         return f"ERROR: Window with title '{title}' not found."
@@ -579,7 +580,7 @@ def maximize_window(title: str) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 @traced
 def list_windows(filter_text: str = "") -> str:
-    """Список заголовков открытых окон (опционально фильтр по подстроке)."""
+    """List of open window titles (optional substring filter)."""
     titles = [t for t in gw.getAllTitles() if isinstance(t, str) and t.strip()]
     if filter_text:
         titles = [t for t in titles if filter_text.lower() in t.lower()]
@@ -589,7 +590,7 @@ def list_windows(filter_text: str = "") -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
 @traced
 def press_key(keys: str, interval: float = 0.1) -> str:
-    """Нажать клавишу или комбинацию (например: 'f5', 'ctrl+s', 'enter')."""
+    """Press a key or combination (for example: 'f5', 'ctrl+s', 'enter')."""
     try:
         parts = [k.strip() for k in keys.lower().split("+")]
         pyautogui.hotkey(*parts, interval=interval)
@@ -601,7 +602,7 @@ def press_key(keys: str, interval: float = 0.1) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
 @traced
 def type_text(text: str, interval: float = 0.03) -> str:
-    """Набрать текст с клавиатуры (команды в игре, поля ввода). Только латиница/ASCII."""
+    """Type text from the keyboard (in-game commands, input fields). Latin characters only ASCII."""
     try:
         pyautogui.write(text, interval=interval)
         return f"OK: typed {len(text)} chars"
@@ -612,7 +613,7 @@ def type_text(text: str, interval: float = 0.03) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
 @traced
 def click_at(x: int, y: int, button: str = "left", clicks: int = 1) -> str:
-    """Кликнуть по координатам экрана (button: 'left' | 'right' | 'middle')."""
+    """Click on the screen coordinates (button: 'left' | 'right' | 'middle')."""
     try:
         pyautogui.click(x=x, y=y, button=button, clicks=clicks)
         return f"OK: clicked ({x}, {y}) button={button} clicks={clicks}"
@@ -623,7 +624,7 @@ def click_at(x: int, y: int, button: str = "left", clicks: int = 1) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 @traced
 def get_mouse_position() -> str:
-    """Получить текущие координаты мыши."""
+    """Get current mouse coordinates."""
     x, y = pyautogui.position()
     return f"Mouse at ({x}, {y})"
 
@@ -631,7 +632,7 @@ def get_mouse_position() -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def wait(seconds: float = 5.0) -> str:
-    """Пауза между действиями (ожидание загрузки мира и т.п.), максимум 120 сек."""
+    """Get current mouse coordinates."""
     time.sleep(min(seconds, 120.0))
     return f"OK: waited {seconds}s"
 
@@ -639,12 +640,12 @@ def wait(seconds: float = 5.0) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=False, openWorldHint=True))
 @traced
 def open_idea(project: str = "") -> str:
-    """Открыть проект в IntelliJ IDEA (путь из конфига / автодетект)."""
+    """Open project in IntelliJ IDEA (path from config / auto-detect)."""
     root = Path(project) if project else PROJECT_ROOT
     idea_exe = Path(CFG["idea_path"]) if CFG["idea_path"] else None
     if idea_exe is None or not idea_exe.is_file():
-        return ("ERROR: IDEA not found. Задай idea_path в mod_config.json "
-                "или переменную окружения IDEA_PATH")
+        return ("ERROR: IDEA not found. Set idea_path in mod_config.json "
+        "or the environment variable IDEA_PATH")
     subprocess.Popen([str(idea_exe), str(root)], stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      creationflags=subprocess.DETACHED_PROCESS)
@@ -654,10 +655,10 @@ def open_idea(project: str = "") -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
 @traced
 def show_in_idea(rel_path: str, line: int = 0) -> str:
-    """Открыть файл в запущенной IntelliJ IDEA (чтобы человек видел правку вживую)."""
+    """Open the file in a running instance of IntelliJ IDEA (so the person can see the edit in real time)."""
     idea_exe = CFG["idea_path"]
     if not idea_exe or not Path(idea_exe).is_file():
-        return "ERROR: IDEA not detected (idea_path в mod_config.json или IDEA_PATH)"
+        return "ERROR: IDEA not detected (idea_path in mod_config.json or IDEA_PATH)"
     p = _safe_path(rel_path)
     args = [idea_exe, "--line", str(line), str(p)] if line else [idea_exe, str(p)]
     subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
@@ -668,7 +669,7 @@ def show_in_idea(rel_path: str, line: int = 0) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def recent_activity(lines: int = 30) -> str:
-    """Журнал вызовов сервера (кто, что и когда вызвал)."""
+    """Server call log (who called what, and when)."""
     if not DEBUG_LOG.is_file():
         return "(empty)"
     ls = DEBUG_LOG.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -678,8 +679,8 @@ def recent_activity(lines: int = 30) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def ai_events(last_n: int = 20, file_filter: str = "") -> str:
-    """Структурный журнал действий ИИ (jsonl): tool, file, lines, summary.
-    Этот же файл читает IDEA-плагин Qwen Presence (контракт ai_events.jsonl)."""
+    """Structured AI action log (jsonl): tool, file, lines, summary.
+The Qwen Presence IDEA plugin reads this same file (ai_events.jsonl contract)."""
     if not EVENTS_FILE.is_file():
         return "(empty)"
     ls = EVENTS_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -691,9 +692,9 @@ def ai_events(last_n: int = 20, file_filter: str = "") -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def project_brief() -> str:
-    """Динамическое досье проекта: загрузчик, mod id, пакеты, ресурсы."""
+    """Dynamic project dossier: loader, mod ID, packages, resources."""
     if not CFG["project_root"]:
-        return "ERROR: project not configured — вызови configure(project_root=...)"
+        return "ERROR: project not configured - call configure(project_root=...)"
     info = {"loader": CFG["loader"], "project_root": str(PROJECT_ROOT),
             "java_home": DEFAULT_JAVA_HOME or "NOT DETECTED",
             "idea": CFG["idea_path"] or "NOT DETECTED",
@@ -769,7 +770,7 @@ def _probe(rd) -> list:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def probe_mod(target: str) -> str:
-    """Определить формат мода (.jar или папка исходников): загрузчик, modId, версия, версия MC."""
+    """Determine the mod format (.jar or source folder): loader, modId, version, MC version."""
     p = Path(target).resolve()
     if not p.exists():
         return f"ERROR: not found: {target}"
@@ -786,8 +787,8 @@ def probe_mod(target: str) -> str:
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False))
 @traced
 def ai_decisions(last_n: int = 20, file_filter: str = "") -> str:
-    """Решения человека по правкам ИИ (jsonl): event_id, decision accepted|rejected.
-    rejected = правка откатана из backup: переделай иначе или спроси человека."""
+    """Human decisions on AI edits (JSONL): event_id, decision (accepted|rejected).
+rejected = edit reverted from backup: redo it differently or consult a human."""
     if not DECISIONS_FILE.is_file():
         return "(no decisions yet)"
     ls = DECISIONS_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
